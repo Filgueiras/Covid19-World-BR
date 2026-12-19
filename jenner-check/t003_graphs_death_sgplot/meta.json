@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_graphs_death_sgplot",
+  "source_file": "graphs-Covid-Death-Lin_and_Log.sas",
+  "source_blob_sha": "a9ac7869faa7741d311fed25dbfb3efcdc99e7b0",
+  "source_commit": "8fb9557656a0a72737c221ec7d9c761b4a52bf42",
+  "notes": "Whole script unmodified: three PROC SGPLOT death-count series charts and a closing PROC SQL listing. Autoexec supplies small stand-in covid_world_death / covid_br_death tables (7 days each) and the covid19 libname."
+}

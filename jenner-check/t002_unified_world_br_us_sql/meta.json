@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_unified_world_br_us_sql",
+  "source_file": "dadosUnificados-covid19.sas",
+  "source_blob_sha": "10b2c27e9eb36534da4b168fe61963eedb8aabbc",
+  "source_commit": "8fb9557656a0a72737c221ec7d9c761b4a52bf42",
+  "notes": "Whole script unmodified: UNION/UPDATE/INSERT/DELETE/DROP PROC SQL steps that merge world, Brazil and US confirmed counts. Autoexec points the covid19 libname at the working folder and supplies small stand-in tables for the world, Brazil and US inputs."
+}

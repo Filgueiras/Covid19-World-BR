@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-19T12:53:25Z",
+  "_captured_run_id": "r_ab6a1407c01240cf9ac40d09ff8050bf",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.ORIGINAL_DATAJH has 6 observations and 16 variables.",
+    "NOTE: The data set WORK.DEATH_DATAJH has 6 observations and 16 variables.",
+    "NOTE: The data set WORK.RECOVER_DATAJH has 6 observations and 16 variables.",
+    "NOTE: The data set WORK.BASE_CONFIRMED_DATA has 72 observations and 6 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

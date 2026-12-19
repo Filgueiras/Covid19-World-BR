@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-12-19T12:53:25Z",
+  "_captured_run_id": "r_3beae2b3034f4b39aa165e5b4ff614e4",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.SUPPORT_BRAZIL_DATA has 6 observations and 4 variables.",
+    "NOTE: The data set WORK.SUPPORT_WORLD_DATA has 6 observations and 4 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

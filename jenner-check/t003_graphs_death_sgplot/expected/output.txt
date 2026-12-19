@@ -1,0 +1,85 @@
+                                                                                 12:51 Saturday, December 19, 2026     1
+
+Province_State                            Country_Region                            Lat              Long
+  Snapshot  Confirmed
+--------------------------------------------------------------------------------------------------------------------
+                                          Brazil                                    0                0
+11/03/2020          1
+
+Sao Paulo                                 Brazil                                    0                0
+11/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+11/03/2020          1
+
+                                          Brazil                                    0                0
+12/03/2020          2
+
+Sao Paulo                                 Brazil                                    0                0
+12/03/2020          2
+
+Rio de Janeiro                            Brazil                                    0                0
+12/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+12/03/2020          1
+
+                                          Brazil                                    0                0
+13/03/2020          3
+
+Sao Paulo                                 Brazil                                    0                0
+13/03/2020          3
+
+Rio de Janeiro                            Brazil                                    0                0
+13/03/2020          1
+
+Pernambuco                                Brazil                                    0                0
+13/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+13/03/2020          2
+
+                                          Brazil                                    0                0
+14/03/2020          4
+
+Sao Paulo                                 Brazil                                    0                0
+14/03/2020          4
+
+Rio de Janeiro                            Brazil                                    0                0
+14/03/2020          1
+
+Pernambuco                                Brazil                                    0                0
+14/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+14/03/2020          2
+
+                                          Brazil                                    0                0
+15/03/2020          5
+
+Sao Paulo                                 Brazil                                    0                0
+15/03/2020          5
+
+Rio de Janeiro                            Brazil                                    0                0
+15/03/2020          2
+
+Pernambuco                                Brazil                                    0                0
+15/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+15/03/2020          3
+
+                                          Brazil                                    0                0
+16/03/2020          6
+
+Sao Paulo                                 Brazil                                    0                0
+16/03/2020          6
+
+Rio de Janeiro                            Brazil                                    0                0
+16/03/2020          2
+
+Pernambuco                                Brazil                                    0                0
+16/03/2020          1
+
+Brasil sem SP                             Brazil                                    0                0
+16/03/2020          3

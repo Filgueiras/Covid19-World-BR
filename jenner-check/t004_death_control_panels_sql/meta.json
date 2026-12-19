@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_death_control_panels_sql",
+  "source_file": "deathData-GeneratingReportDeath.sas",
+  "source_blob_sha": "88848275e1c78b95f298b5108b568705b2626e03",
+  "source_commit": "8fb9557656a0a72737c221ec7d9c761b4a52bf42",
+  "notes": "Whole script unmodified: regional-group insert, control-panel PROC SQL tables with a correlated subquery, and the PROC TRANSPOSE with ID snapshot. Autoexec supplies the subAreaGroup table and a small covid_world_death table."
+}
