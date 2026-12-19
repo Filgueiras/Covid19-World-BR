@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_support_names_cleanup",
+  "source_file": "dadosSuporte.sas",
+  "source_blob_sha": "9b281d190c3ec49d7db3dd888687d4c0d9dcf7b0",
+  "source_commit": "8fb9557656a0a72737c221ec7d9c761b4a52bf42",
+  "notes": "Script starts at the cleanup DATA steps that follow the two PROC IMPORTs (tranwrd/propcase clean-up of Brazilian state data, numeric conversion and country-name standardisation); autoexec supplies the imported tables with 6 rows copied from support_data/BR_IBGE and a few world-population rows."
+}

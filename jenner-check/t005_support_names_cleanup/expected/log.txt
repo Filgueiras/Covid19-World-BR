@@ -1,0 +1,167 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* dadosSuporte.sas imports the IBGE csv and the world population workbook with PROC IMPORT; this script
+5             starts at the cleanup DATA steps that follow, so the autoexec supplies the imported tables: six rows
+6             copied from support_data/BR_IBGE/demographicData-20200403.csv and a few world-population rows, with the
+7             numbers left as text the way the xlsx import returns them */
+8
+9          data work.SUPPORT_BRAZIL_DATA;
+10         	length uf $ 30 governador_2019 $ 60 gentilico $ 30 capital_2010 $ 30;
+11         	infile datalines dlm='|' dsd;
+12         	input uf $ gentilico $ governador_2019 $ capital_2010 $;
+13         	datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.SUPPORT_BRAZIL_DATA has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data work.SUPPORT_WORLD_DATA;
+24         	length country_name $ 40 population_2020 $ 15 net_change $ 12 land_area $ 12;
+25         	infile datalines dlm='|' dsd;
+26         	input country_name $ population_2020 $ net_change $ land_area $;
+27         	datalines;
+34         ;
+35         run;
+
+NOTE: The data set WORK.SUPPORT_WORLD_DATA has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         data SUPPORT_BRAZIL_DATA;
+38         	set SUPPORT_BRAZIL_DATA;
+39         	uf = tranwrd(uf,';','');
+40         	governador_2019 = propcase(governador_2019);
+41         	gentilico = tranwrd(gentilico,'&aacute;','a');
+42         	gentilico = tranwrd(gentilico,'&eacute;','e');
+43         	gentilico = tranwrd(gentilico,'&iacute;','i');
+44         	gentilico = tranwrd(gentilico,'&oacute;','o');
+45         	gentilico = tranwrd(gentilico,'&uacute;','u');
+46         	gentilico = tranwrd(gentilico,'&atilde;','a');
+47         	gentilico = tranwrd(gentilico,'&acirc;','a');
+48         	gentilico = tranwrd(gentilico,'&ocirc;','o');
+49         	governador_2019 = tranwrd(governador_2019,'&aacute;','a');
+50         	governador_2019 = tranwrd(governador_2019,'&eacute;','e');
+51         	governador_2019 = tranwrd(governador_2019,'&iacute;','i');
+52         	governador_2019 = tranwrd(governador_2019,'&oacute;','o');
+53         	governador_2019 = tranwrd(governador_2019,'&uacute;','u');
+54         	governador_2019 = tranwrd(governador_2019,'&atilde;','a');
+55         	governador_2019 = tranwrd(governador_2019,'&acirc;','a');
+56         	governador_2019 = tranwrd(governador_2019,'&ocirc;','o');
+57         	governador_2019 = tranwrd(governador_2019,';','');
+58         	capital_2010 = tranwrd(capital_2010,'&aacute;','a');
+59         	capital_2010 = tranwrd(capital_2010,'&eacute;','e');
+60         	capital_2010 = tranwrd(capital_2010,'&iacute;','i');
+61         	capital_2010 = tranwrd(capital_2010,'&oacute;','o');
+62         	capital_2010 = tranwrd(capital_2010,'&uacute;','u');
+63         	capital_2010 = tranwrd(capital_2010,'&atilde;','a');
+64         	capital_2010 = tranwrd(capital_2010,'&otilde;','o');
+65         	capital_2010 = tranwrd(capital_2010,'&acirc;','a');
+66         	capital_2010 = tranwrd(capital_2010,'&ocirc;','o');
+67         	capital_2010 = tranwrd(capital_2010,';','');
+68         	governador_2019 = tranwrd(governador_2019,'Da','da');
+69         	governador_2019 = tranwrd(governador_2019,'De','de');
+70         	governador_2019 = tranwrd(governador_2019,'Dos','dos');
+71         	governador_2019 = tranwrd(governador_2019,' E ',' e ');
+72         run;
+
+NOTE: There were 6 observations read from the data set WORK.SUPPORT_BRAZIL_DATA.
+NOTE: The data set WORK.SUPPORT_BRAZIL_DATA has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+73
+74         data SUPPORT_WORLD_DATA(rename=(pop=population_2020 net=net_change));
+75         	set SUPPORT_WORLD_DATA;
+76         	length pop 8.;
+77         	pop = input(population_2020,COMMA13.);
+78         	net = input(net_change,COMMA13.);
+79         	land_area_km = input(land_area,COMMA13.);
+80         	drop Population_2020 net_change land_area;
+81
+82         run;
+
+NOTE: There were 6 observations read from the data set WORK.SUPPORT_WORLD_DATA.
+NOTE: The data set WORK.SUPPORT_WORLD_DATA has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+83
+84         /**************************************************************************
+85         	Standardizing names of countries
+86         ***************************************************************************/
+87
+88         data SUPPORT_WORLD_DATA;
+89         	set work.support_world_data(rename=(country_name=name_changing));
+90         	/*Data Synch:
+91         	Support World Hash Country Missing = Burma
+92         	Support World Hash Country Missing = Congo (Brazzaville)
+93         	Support World Hash Country Missing = Congo (Kinshasa)
+94         	Support World Hash Country Missing = Cote d'Ivoire
+95         	Support World Hash Country Missing = Czechia
+96         	Support World Hash Country Missing = Diamond Princess
+97         	Support World Hash Country Missing = Korea, South
+98         	Support World Hash Country Missing = Kosovo
+99         	Support World Hash Country Missing = MS Zaandam
+100        	Support World Hash Country Missing = Saint Kitts and Nevis
+101        	Support World Hash Country Missing = Saint Vincent and the Grenadines
+102        	Support World Hash Country Missing = Sao Tome and Principe
+103        	Support World Hash Country Missing = Taiwan*
+104        	Support World Hash Country Missing = West Bank and Gaza
+105
+106        	https://geology.com/world/burma-satellite-image.shtml
+107        	Names adaptation from one source to another
+108        	*/
+109        	length Country_Name $ 40.;
+110        	Country_Name = name_changing;
+111
+112        	if country_name = 'Myanmar' then country_name = 'Burma';
+113        	if country_name = 'Congo' then country_name = 'Congo (Brazzaville)';
+114        	if country_name = 'DR Congo' then country_name = 'Congo (Kinshasa)';
+115        	if country_name = "Côte d'Ivoire" then country_name = "Cote d'Ivoire";
+116
+117        	if country_name = 'Saint Kitts & Nevis' then country_name = 'Saint Kitts and Nevis';
+118        	if country_name = 'St. Vincent & Grenadines' then country_name = 'Saint Vincent and the Grenadines';
+119        	if country_name = 'Sao Tome & Principe' then country_name = 'Sao Tome and Principe';
+120        	if country_name = 'Taiwan' then country_name = 'Taiwan*';
+121
+122        	drop name_changing;
+123
+124        run;
+
+NOTE: There were 6 observations read from the data set WORK.SUPPORT_WORLD_DATA.
+NOTE: The data set WORK.SUPPORT_WORLD_DATA has 6 observations and 4 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125        /*
+126        proc sql;
+127
+128        	select *
+129        	from work.support_world_data
+130        	where country_name contains '&'
+131        	order by country_name;
+132
+133        	select *
+134        	from work.control_panel_world
+135        	where location in ('MS Zaandam','Diamond Princess','Taiwan*')
+136        	or location contains ' and '
+137        	order by location;
+138
+139        quit;
+140        */

@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_world_jhu_transpose_dates",
+  "source_file": "dadosMundo-covid19.sas",
+  "source_blob_sha": "aaf8bb0ea7b5568fdef6c9d7c649884f8d25abaf",
+  "source_commit": "8fb9557656a0a72737c221ec7d9c761b4a52bf42",
+  "notes": "PROC TRANSPOSE of the three JHU time series plus the snapshot-date parsing DATA steps (script starts at the first PROC TRANSPOSE; the PROC IMPORT steps before it are replaced by an autoexec that supplies the imported tables for 6 locations x 12 dates, taken from data/Johns_Hopkins-US)."
+}

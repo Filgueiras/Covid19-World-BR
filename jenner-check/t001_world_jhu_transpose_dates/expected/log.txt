@@ -1,0 +1,160 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* dadosMundo-covid19.sas imports three JHU time-series CSVs with PROC IMPORT; this script starts at
+5             the PROC TRANSPOSE that follows, so the autoexec supplies the imported tables (same layout, with
+6             VALIDVARNAME=V7 column names such as _3_1_20) for six locations and twelve dates, copied from
+7             the repo's data/Johns_Hopkins-US files */
+8
+9          data work.original_dataJH;
+10         	length Province_State $ 40 Country_Region $ 40 Lat 8 Long 8;
+11         	infile datalines dlm='|' dsd truncover;
+12         	input Province_State $ Country_Region $ Lat Long _3_1_20 _3_2_20 _3_3_20 _3_4_20 _3_5_20 _3_6_20 _3_7_20 _3_8_20 _3_9_20 _3_10_20 _3_11_20 _3_12_20;
+13         	datalines;
+20         ;
+21         run;
+
+NOTE: The data set WORK.ORIGINAL_DATAJH has 6 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+22
+23         data work.death_dataJH;
+24         	length Province_State $ 40 Country_Region $ 40 Lat 8 Long 8;
+25         	infile datalines dlm='|' dsd truncover;
+26         	input Province_State $ Country_Region $ Lat Long _3_1_20 _3_2_20 _3_3_20 _3_4_20 _3_5_20 _3_6_20 _3_7_20 _3_8_20 _3_9_20 _3_10_20 _3_11_20 _3_12_20;
+27         	datalines;
+34         ;
+35         run;
+
+NOTE: The data set WORK.DEATH_DATAJH has 6 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+36
+37         data work.recover_dataJH;
+38         	length Province_State $ 40 Country_Region $ 40 Lat 8 Long 8;
+39         	infile datalines dlm='|' dsd truncover;
+40         	input Province_State $ Country_Region $ Lat Long _3_1_20 _3_2_20 _3_3_20 _3_4_20 _3_5_20 _3_6_20 _3_7_20 _3_8_20 _3_9_20 _3_10_20 _3_11_20 _3_12_20;
+41         	datalines;
+48         ;
+49         run;
+
+NOTE: The data set WORK.RECOVER_DATAJH has 6 observations and 16 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+50
+51         proc transpose data=original_dataJH out=base_confirmed_data (rename=(_name_=datestring col1=confirmed));
+52         	by Province_State Country_Region Lat Long notsorted;
+53         run;
+NOTE: The data set WORK.BASE_CONFIRMED_DATA has 72 observations and 6 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+54
+55         proc transpose data=death_dataJH out=base_death_data (rename=(_name_=datestring col1=confirmed));
+56         	by Province_State Country_Region Lat Long notsorted;
+57         run;
+NOTE: The data set WORK.BASE_DEATH_DATA has 72 observations and 6 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+58
+59         proc transpose data=recover_dataJH out=base_recovered_data (rename=(_name_=datestring col1=confirmed));
+60         	by Province_State Country_Region Lat Long notsorted;
+61         run;
+NOTE: The data set WORK.BASE_RECOVERED_DATA has 72 observations and 6 variables.
+NOTE: PROCEDURE TRANSPOSE used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+62
+63         /****************************************************************************************/
+64
+65         /* The date/timestamp is in a string - parse it apart, and create a real datetime variable */
+66         data base_confirmed_data (drop = month day year hour minute datestring);
+67          set base_confirmed_data;
+68         	month=.; month=scan(datestring,1,'_');
+69         	day=.; day=scan(datestring,2,'_');
+70         	year=.; year=2000+scan(datestring,3,'_');
+71         	hour=.; hour=scan(datestring,4,'_');
+72         	minute=.; minute=scan(datestring,5,'_');
+73         	format snapshot ddmmyy10.; /*Date in Brazilian format, by Marco*/
+74         	snapshot=mdy(month,day,year);
+75         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      68:17   69:13   71:15   72:19
+
+NOTE: There were 72 observations read from the data set WORK.BASE_CONFIRMED_DATA.
+NOTE: The data set WORK.BASE_CONFIRMED_DATA has 72 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+76
+77
+78         data base_death_data (drop = month day year hour minute datestring);
+79          set base_death_data;
+80         	month=.; month=scan(datestring,1,'_');
+81         	day=.; day=scan(datestring,2,'_');
+82         	year=.; year=2000+scan(datestring,3,'_');
+83         	hour=.; hour=scan(datestring,4,'_');
+84         	minute=.; minute=scan(datestring,5,'_');
+85         	format snapshot ddmmyy10.; /*Date in Brazilian format, by Marco*/
+86         	snapshot=mdy(month,day,year);
+87         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      80:17   81:13   83:15   84:19
+
+NOTE: There were 72 observations read from the data set WORK.BASE_DEATH_DATA.
+NOTE: The data set WORK.BASE_DEATH_DATA has 72 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+88
+89         data base_recovered_data (drop = month day year hour minute datestring);
+90          set base_recovered_data;
+91         	month=.; month=scan(datestring,1,'_');
+92         	day=.; day=scan(datestring,2,'_');
+93         	year=.; year=2000+scan(datestring,3,'_');
+94         	hour=.; hour=scan(datestring,4,'_');
+95         	minute=.; minute=scan(datestring,5,'_');
+96         	mdystring=put(year,z4.)||'-'||put(month,z2.)||'-'||put(day,z2.)||'T'||put(hour,z2.)||':'||put(minute,z2.)||':00 ';
+97         	format snapshot ddmmyy10.; /*Date in Brazilian format, by Marco*/
+98         	snapshot=mdy(month,day,year);
+99         run;
+NOTE: Character values have been converted to numeric values at the places given by: (Line):(Column).
+      91:17   92:13   94:15   95:19
+
+NOTE: There were 72 observations read from the data set WORK.BASE_RECOVERED_DATA.
+NOTE: The data set WORK.BASE_RECOVERED_DATA has 72 observations and 7 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+100
+101
+102        /*
+103        proc sql;
+104        	drop table death_datajh;
+105        	drop table original_datajh;
+106        	drop table recover_datajh;
+107        quit;
+108        */

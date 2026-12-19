@@ -1,0 +1,142 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* init_covid_conf.sas points this libname at C:\Dados\Covid\DB_COVID; here it is the run's working folder */
+5          libname covid19 ".";
+NOTE: Libref COVID19 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_11da4b30378b4331a2dd95fda490afdb
+6
+7          /* small stand-ins for the death tables built by deathData-UnifyingWorld_BR.sas:
+8             Province_State, Country_Region, Lat, Long, Confirmed (cumulative deaths), Snapshot */
+9          data covid19.covid_world_death;
+10         	length Province_State $ 40 Country_Region $ 40 Lat $ 15 Long $ 15;
+11         	format Snapshot ddmmyy10.;
+12         	Lat = '0'; Long = '0';
+13         	do Snapshot = '10MAR2020'd to '16MAR2020'd;
+14         		d = Snapshot - '09MAR2020'd;
+15         		Province_State = '';
+16         		Country_Region = 'Brazil';   Confirmed = d - 1;             output;
+17         		Country_Region = 'Italy';    Confirmed = 631 + 150*d*d/4;   output;
+18         		Country_Region = 'Austria';  Confirmed = floor(d*d/3);      output;
+19         		Country_Region = 'Germany';  Confirmed = 2 + 3*d*d;         output;
+20         		Country_Region = 'Portugal'; Confirmed = floor(d/2);        output;
+21         		Country_Region = 'Turkey';   Confirmed = 0;                 output;
+22         		Country_Region = 'Brazil';
+23         		Province_State = 'Sao Paulo';       Confirmed = d - 1;      output;
+24         		Province_State = 'Rio de Janeiro';  Confirmed = floor(d/3); output;
+25         		Province_State = 'Pernambuco';      Confirmed = floor(d/4); output;
+26         		Province_State = 'Brasil sem SP';   Confirmed = floor(d/2); output;
+27         	end;
+28         	drop d;
+29         run;
+
+NOTE: The data set COVID19.COVID_WORLD_DEATH has 70 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+30
+31         data covid19.covid_br_death;
+32         	length Province_State $ 40 Country_Region $ 40 Lat $ 15 Long $ 15;
+33         	format Snapshot ddmmyy10.;
+34         	Country_Region = 'Brazil'; Lat = '0'; Long = '0';
+35         	do Snapshot = '10MAR2020'd to '16MAR2020'd;
+36         		d = Snapshot - '09MAR2020'd;
+37         		Province_State = 'Sao Paulo';       Confirmed = d - 1;      output;
+38         		Province_State = 'Rio de Janeiro';  Confirmed = floor(d/3); output;
+39         		Province_State = 'Ceara';           Confirmed = floor(d/5); output;
+40         		Province_State = 'Amazonas';        Confirmed = floor(d/6); output;
+41         		Province_State = 'Pernambuco';      Confirmed = floor(d/4); output;
+42         	end;
+43         	drop d;
+44         run;
+
+NOTE: The data set COVID19.COVID_BR_DEATH has 35 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+45
+46         /******************************************************************/
+47         %let countries = 'Brazil','Italy','Austria','Germany','Portugal','Turkey';
+48         %let paises = Brasil, Itália, Áustria, Alemanha, Portugal, Turquia;
+49
+50         title "Covid19 Mortes por DIA entre: &paises";
+51         proc sgplot data=covid19.covid_world_death;
+52         	where Country_Region in (&countries)
+53         		and Province_State in ('')
+54         		and Confirmed > 0;
+55         	series x=Snapshot y=Confirmed /
+56         	group=Country_Region
+57         	lineattrs=(thickness=3);
+58         	styleattrs datacontrastcolors=(red blue green orange grey purple);
+59         	*yaxis type=log logbase=10;
+60         run;
+NOTE: Listing image output written to ./ods_output/sgplot.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.17 seconds
+      cpu time            0.15 seconds
+      
+
+61         title;
+62
+63         /******************************************************************/
+64         %let countries = 'Brazil';
+65         %let paises = estados do Brasil;
+66
+67         title "Covid19 Mortes por DIA entre estados no &paises";
+68         proc sgplot data=covid19.covid_br_death;
+69         	where Country_Region in (&countries)
+70         		and Province_State in ('','Sao Paulo', 'Rio de Janeiro', 'Ceara', 'Amazonas','Pernambuco')
+71         		and Confirmed > 0;
+72         	series x=Snapshot y=Confirmed /
+73         	group=Province_state
+74         	lineattrs=(thickness=2);
+75         	styleattrs datacontrastcolors=(red blue green orange grey purple);
+76         	*yaxis type=log logbase=10;
+77         run;
+NOTE: Listing image output written to ./ods_output/sgplot1.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+78         title;
+79
+80         %let countries = 'Brazil';
+81         %let paises = estados do Brasil;
+82         title "Covid19 Mortes por DIA entre &paises";
+83         proc sgplot data=covid19.covid_world_death;
+84         	where Country_Region in (&countries)
+85         		and Province_State in ('','Sao Paulo', 'Rio de Janeiro','Pernambuco', 'Brasil sem SP')
+86         		and Confirmed > 0;
+87         	series x=Snapshot y=Confirmed /
+88         	group=province_state
+89         	lineattrs=(thickness=3);
+90         	styleattrs datacontrastcolors=(red blue green orange grey purple);
+91         	*yaxis type=log logbase=10;
+92         run;
+NOTE: Listing image output written to ./ods_output/sgplot2.svg.
+NOTE: PROCEDURE SGPLOT used (Total process time):
+      real time           0.11 seconds
+      cpu time            0.11 seconds
+      
+
+93         title;
+94
+95         proc sql;
+96         	select *
+97         	from covid19.covid_world_death
+98         	where Province_State in ('','Sao Paulo', 'Rio de Janeiro','Pernambuco', 'Brasil sem SP')
+99         	and country_region = 'Brazil'
+100        	and confirmed > 0;
+101        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+

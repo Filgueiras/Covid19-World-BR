@@ -1,0 +1,373 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* init_covid_conf.sas points this libname at C:\Dados\Covid\DB_COVID; here it is the run's working folder */
+5          libname covid19 ".";
+NOTE: Libref COVID19 was successfully assigned as follows:
+      Engine:        PARQUET
+      Physical Name: /tmp/work/r_443800afcefe4457b962a3544ddb0ceb
+6
+7          /* small stand-ins for the work tables that dadosMundo / dadosBrasil / dadosUS leave behind */
+8          data work.base_confirmed_data;
+9          	length Province_State $ 40 Country_Region $ 40;
+10         	format snapshot ddmmyy10.;
+11         	input Province_State $ Country_Region $ Lat Long confirmed snapshot :mmddyy10.;
+12         	infile datalines dlm='|' dsd;
+13         	datalines;
+38         ;
+39         run;
+
+NOTE: The data set WORK.BASE_CONFIRMED_DATA has 24 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+40
+41         data covid19.covid_br_confirmed;
+42         	length Province_State $ 40 Country_Region $ 40 Lat $ 15 Long $ 15;
+43         	format snapshot ddmmyy10.;
+44         	infile datalines dlm='|' dsd;
+45         	input Province_State $ Country_Region $ Lat $ Long $ Confirmed snapshot :mmddyy10.;
+46         	datalines;
+53         ;
+54         run;
+
+NOTE: The data set COVID19.COVID_BR_CONFIRMED has 6 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+55
+56         data work.original_dataus;
+57         	length Province_State $ 40 Country_Region $ 40;
+58         	format snapshot ddmmyy10.;
+59         	infile datalines dlm='|' dsd;
+60         	input Province_State $ Country_Region $ Lat Long confirmed snapshot :mmddyy10.;
+61         	datalines;
+78         ;
+79         run;
+
+NOTE: The data set WORK.ORIGINAL_DATAUS has 16 observations and 6 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+80
+81         /* tables the script drops at the end */
+82         data work.covid_us_confirmed; x = 1; run;
+
+NOTE: The data set WORK.COVID_US_CONFIRMED has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+83         data work.death_datajh; x = 1; run;
+
+NOTE: The data set WORK.DEATH_DATAJH has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+84         data work.confirmed_br_unofficial; x = 1; run;
+
+NOTE: The data set WORK.CONFIRMED_BR_UNOFFICIAL has 1 observations and 1 variables.
+NOTE: DATA statement used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+
+85
+86         /**********************************************************
+87         	STEP 05
+88         	DadosUnificados-covid19. (Unified data)
+89
+90         	By Marco Antonio Filgueiras Guimaraes (Github: Filgueiras)
+91         	Date: 2020/03/31
+92
+93         	Tables created:
+94         	From "base": COVID19.COVID_WORLD_CONFIRMED (base_confirmed_data + covid19.COVID_BR_CONFIRMED).
+95         	Then inserts from: COVID19.COVID_US_CONFIRMED and simplified countries that were detailed
+96         	Drops: 	covid_us_confirmed, death_datajh, original_dataus, confirmed_br_unofficial;
+97         	For now, I'm not droping the tables. (My work is in progress, I need to check information).
+98         ***********************************************************
+99         	Date: 2020/04/14
+100        	Updates in world countries and territories to fit support data
+101        	based on UN names (names in world support data).
+102        		Table: covid19.covid_world_confirmed
+103        		Deleting 'Diamond Princess' & 'MS Zaandam' lines...
+104        		'Korea, South' to South Korea
+105        		'West Bank and Gaza' as part of 'Israel'
+106        		'Kosovo' as part of 'Serbia'
+107        		'Czechia' changed to 'Czech Republic (Czechia)'
+108        https://www.un.int/serbia/statements_speeches/non-paper-why-kosovo-ineligible-membership-unesco
+109        /***********************************************************/
+110
+111
+112        proc sql;
+113        	select distinct country_region, province_state, lat, long
+114        	from work.base_confirmed_data
+115        	where province_state is not null;
+116        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+117
+118        /*Adjusting the origin...*/
+119        proc sql;
+120        	update work.base_confirmed_data
+121        	set country_region = 'United States',
+122        		province_state = ''
+123        	where countrY_region = 'US';
+NOTE: 2 row(s) updated in work.base_confirmed_data.
+124        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+125
+126        /* Joining information World and Brazil */
+127        proc sql;
+128        	create table COVID19.COVID_WORLD_CONFIRMED as
+129        		select country_region as Country_Region label 'País/Região'
+130        				, province_state as Province_State label 'Estado'
+131        				, put(Lat, 11.) as Lat label='Latitude' format=$15.
+132        				, put(Long, 11.) as Long label='Longitude' format=$15.
+133        				, confirmed as Confirmed label 'Confirmação'
+134        				, snapshot as Snapshot label 'Data' format=ddmmyy10.
+135        		from work.base_confirmed_data
+136        		where country_region ne 'Brazil'
+137        		and country_region not in (
+138        			select distinct country_region
+139        			from work.base_confirmed_data
+140        			where province_state is not null
+141        			/*China,Canada,Australia,Denmark,France,Netherlands,United Kingdom*/
+142        			/*It's not personal, but I don't want details about those countries.*/
+143        		)
+144        		UNION
+145        		select country_region
+146        				, province_state
+147        				, Lat
+148        				, Long
+149        				, confirmed
+150        				, snapshot
+151        		from covid19.COVID_BR_CONFIRMED
+152        		UNION
+153        		/*Brazilian overall from the same source...*/
+154        		select country_region
+155        				, ''
+156        				, '0'
+157        				, '0'
+158        				, sum(confirmed)
+159        				, snapshot
+160        		from covid19.COVID_BR_CONFIRMED
+161        		group by country_region, snapshot
+162        		order by country_region, province_state, snapshot;
+NOTE: Table COVID19.COVID_WORLD_CONFIRMED created, with 22 rows and 6 columns.
+163        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+164
+165        /**************************
+166        proc sql;
+167        	select country_region, province_state, max(confirmed) as Confirmed, snapshot
+168        	from COVID19.COVID_WORLD_CONFIRMED
+169        	where snapshot = (select max(snapshot) from COVID19.COVID_WORLD_CONFIRMED)
+170        	group by country_region, province_state, snapshot;
+171        quit;
+172        ****************************/
+173
+174        proc sql;
+175        	update work.original_dataus
+176        	set province_state = 'Continental (except NY)'
+177        	where province_state not in ('American Samoa','Diamond Princess','Grand Princess'
+178        	,'Guam','Hawaii','Northern Mariana Islands','Puerto Rico', 'New York');
+NOTE: 4 row(s) updated in work.original_dataus.
+179        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+180
+181        /*******************************
+182        	Simplifying US data... (step 1)
+183        ********************************/
+184        proc sql;
+185        	create table COVID19.COVID_US_CONFIRMED as
+186        	select 'United States' as country_region
+187        			, province_state
+188        			, '38.8753496' as Lat label='Latitude' format=$11.
+189        			, '-105.0385572' as Long label='Longitude' format=$11.
+190        			, snapshot
+191        			, sum(confirmed) as Confirmed
+192        	from work.original_dataus
+193        	where province_state not in ('American Samoa','Diamond Princess','Grand Princess'
+194        	,'Guam','Hawaii','Northern Mariana Islands','Puerto Rico', 'New York')
+195        	UNION
+196        	select 'United States'
+197        			, province_state
+198        			, put(Lat,11.)
+199        			, put(Long,11.)
+200        			, snapshot
+201        			, confirmed
+202        	from work.original_dataus
+203        	where province_state in ('American Samoa',/*'Diamond Princess','Grand Princess'
+204        	,*/'Guam','Northern Mariana Islands','Puerto Rico')
+205        	UNION /*I needed to work Hawaii and NY apart because there are more than one lat and long*/
+206        	select 'United States' as country_region
+207        			, province_state
+208        			, '21.665019' as Lat label='Latitude'
+209        			, '-158.0529937' as Long label='Longitude'
+210        			, snapshot
+211        			, sum(confirmed) as Confirmed
+212        	from work.original_dataus
+213        	where province_state in ('Hawaii')
+214        	group by country_region
+215        			, province_state
+216        			, snapshot
+217        	UNION
+218        	select 'United States' as country_region
+219        			, province_state
+220        			, '40.7055689' as Lat label='Latitude'
+221        			, '-74.0156334' as Long label='Longitude'
+222        			, snapshot
+223        			, sum(confirmed) as Confirmed
+224        	from work.original_dataus
+225        	where province_state in ('New York')
+226        	group by country_region
+227        			, province_state
+228        			, snapshot
+229        	order by province_state, snapshot;
+NOTE: The query requires remerging summary statistics back with the original data.
+NOTE: Table COVID19.COVID_US_CONFIRMED created, with 10 rows and 6 columns.
+230        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.04 seconds
+      cpu time            0.04 seconds
+      
+
+231
+232        /*For now, keeping US data from JHU and putting only NY*/
+233        proc sql;
+234        	insert into covid19.covid_world_confirmed
+235        	select 'United States'
+236        			, province_state
+237        			, Lat
+238        			, Long
+239        			, confirmed
+240        			, snapshot
+241        	from COVID19.covid_us_confirmed
+242        	where province_state in ('New York');
+NOTE: 2 row(s) inserted into covid19.covid_world_confirmed.
+243        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+244
+245        /******************************
+246        	World data from the other "more detailed than I want places"
+247        ******************************/
+248        proc sql;
+249        	delete from work.base_confirmed_data
+250        	where country_region eq 'Canada'
+251        	and Province_state in ('Recovered','Diamond Princess','Grand Princess');
+NOTE: 2 row(s) deleted from work.base_confirmed_data.
+252        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.01 seconds
+      cpu time            0.01 seconds
+      
+
+253
+254        proc sql;
+255        	insert into covid19.covid_world_confirmed
+256        		select country_region
+257        				, ''
+258        				, '0'
+259        				, '0'
+260        				, sum(confirmed)
+261        				, snapshot
+262        		from work.base_confirmed_data
+263        		where country_region in ('China','Canada','Australia','Denmark',
+264        				'France','Netherlands','United Kingdom')
+265        		group by country_region, snapshot
+266        		;
+NOTE: 4 row(s) inserted into covid19.covid_world_confirmed.
+267        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.02 seconds
+      cpu time            0.02 seconds
+      
+
+268
+269        /*Adjusting name areas to fit UN country data in support world*/
+270        proc sql;
+271
+272        	update covid19.covid_world_confirmed
+273        	set country_region = 'Israel',
+274        		province_state = 'West Bank and Gaza'
+275        	where country_region = 'West Bank and Gaza';
+NOTE: 2 row(s) updated in covid19.covid_world_confirmed.
+276
+277        	update covid19.covid_world_confirmed
+278        	set country_region = 'Czech Republic (Czechia)',
+279        		province_state = ''
+280        	where country_region = 'Czechia';
+NOTE: 2 row(s) updated in covid19.covid_world_confirmed.
+281
+282        	update covid19.covid_world_confirmed
+283        	set country_region = 'Serbia',
+284        		province_state = 'Kosovo'
+285        	where country_region = 'Kosovo';
+NOTE: 2 row(s) updated in covid19.covid_world_confirmed.
+286
+287        	update covid19.covid_world_confirmed
+288        	set country_region = 'South Korea',
+289        		province_state = ''
+290        	where country_region = 'Korea, South';
+NOTE: 2 row(s) updated in covid19.covid_world_confirmed.
+291
+292        	delete from covid19.covid_world_confirmed
+293        	where country_region in ('Diamond Princess','MS Zaandam');
+NOTE: 2 row(s) deleted from covid19.covid_world_confirmed.
+294
+295        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.06 seconds
+      cpu time            0.06 seconds
+      
+
+296
+297
+298        proc sql;
+299        	drop table work.covid_us_confirmed;
+NOTE: Table WORK.COVID_US_CONFIRMED has been dropped.
+300        	*drop table work.death_dataus;
+301        	drop table work.death_datajh;
+NOTE: Table WORK.DEATH_DATAJH has been dropped.
+302        	drop table work.original_dataus;
+NOTE: Table WORK.ORIGINAL_DATAUS has been dropped.
+303        	/*drop table work.original_databr;
+304        	drop table work.original_datajh;*/
+305        	drop table work.confirmed_br_unofficial;
+NOTE: Table WORK.CONFIRMED_BR_UNOFFICIAL has been dropped.
+306        quit;
+NOTE: PROCEDURE SQL used (Total process time):
+      real time           0.00 seconds
+      cpu time            0.00 seconds
+      
+

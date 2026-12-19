@@ -1,0 +1,8 @@
+                                                   The Jenner System             12:51 Saturday, December 19, 2026     1
+
+Country_Region                            Province_State                                 Lat      Long
+------------------------------------------------------------------------------------------------------
+Canada                                    Alberta                                    53.9333  -116.577
+Canada                                    Recovered                                        0         0
+China                                     Beijing                                    40.1824  116.4142
+China                                     Hubei                                      30.9756  112.2707

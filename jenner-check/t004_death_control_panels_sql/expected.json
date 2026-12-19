@@ -1,0 +1,20 @@
+{
+  "_captured_at": "2026-12-19T12:53:25Z",
+  "_captured_run_id": "r_d286455457414b6cb853b1dc1a8be353",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: Table COVID19.SUBAREAGROUP created with 5 columns.",
+    "NOTE: The data set COVID19.COVID_WORLD_DEATH has 45 observations and 6 variables.",
+    "NOTE: Table WORK.COVID_WORLD_DEATH_POL created, with 10 rows and 6 columns.",
+    "NOTE: Table WORK.COVID_WORLD_DEATH_POL has been dropped."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
